@@ -1,0 +1,119 @@
+/*************************************************
+ * HEATMAPSERVICE.GS
+ *************************************************/
+
+function getHeatMapData(){
+
+  const data =
+    getAllData();
+
+  return data
+
+    .filter(r=>
+      r.latitude &&
+      r.longitude
+    )
+
+    .map(r=>({
+
+      lat:Number(
+        r.latitude
+      ),
+
+      lng:Number(
+        r.longitude
+      ),
+
+      intensity:
+      Number(
+        r.skorRisiko || 1
+      )
+
+    }));
+
+}
+
+function getHeatMapLeaflet(){
+
+  const points =
+    getHeatMapData();
+
+  return points.map(p=>
+
+    [
+      p.lat,
+      p.lng,
+      p.intensity
+    ]
+
+  );
+
+}
+
+function getRiskCluster(){
+
+  const data =
+    getAllData();
+
+  let cluster = {};
+
+  data.forEach(r=>{
+
+    const kec =
+      r.kecamatan;
+
+    if(!cluster[kec]){
+
+      cluster[kec]={
+
+        total:0,
+
+        kasus:0
+
+      };
+
+    }
+
+    cluster[kec].kasus++;
+
+    cluster[kec].total +=
+      Number(
+        r.skorRisiko || 0
+      );
+
+  });
+
+  return cluster;
+
+}
+
+function getHeatMapSummary(){
+
+  const risk =
+    getRiskCluster();
+
+  let result=[];
+
+  Object.keys(risk)
+  .forEach(k=>{
+
+    result.push({
+
+      kecamatan:k,
+
+      kasus:risk[k].kasus,
+
+      skor:risk[k].total
+
+    });
+
+  });
+
+  result.sort(
+    (a,b)=>
+    b.skor-a.skor
+  );
+
+  return result;
+
+}

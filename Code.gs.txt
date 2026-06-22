@@ -1,0 +1,346 @@
+```javascript
+/*************************************************
+ * DASHBOARD IPOLEKSOSBUD BAKESBANGPOL
+ * Backend Utama (Code.gs)
+ *************************************************/
+
+const SHEET_NAME = "DATA_IPOLEKSOSBUD";
+
+/* ==========================================
+   WEB APP
+========================================== */
+
+function doGet() {
+  return HtmlService
+    .createTemplateFromFile("Index")
+    .evaluate()
+    .setTitle("Dashboard IPOLEKSOSBUD")
+    .setFaviconUrl("https://cdn-icons-png.flaticon.com/512/684/684908.png")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function include(filename){
+  return HtmlService
+    .createHtmlOutputFromFile(filename)
+    .getContent();
+}
+
+/* ==========================================
+   DATABASE
+========================================== */
+
+function getSheet(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SHEET_NAME);
+}
+
+/* ==========================================
+   AMBIL SEMUA DATA
+========================================== */
+
+function getAllData(){
+
+  const sh = getSheet();
+
+  const data = sh.getDataRange().getValues();
+
+  if(data.length <= 1) return [];
+
+  const headers = data.shift();
+
+  return data.map(row => {
+
+    return {
+      id : row[0],
+      timestamp : row[0],
+      namaPelapor : row[1],
+      jabatan : row[2],
+      nomorHp : row[3],
+      kecamatan : row[4],
+      desa : row[5],
+      lokasi : row[6],
+      tanggal : row[7],
+      waktu : row[8],
+      kategori : row[9],
+      fenomena : row[10],
+      tingkat : row[11],
+      deskripsi : row[12],
+      bukti : row[13],
+      tindakan : row[14],
+      rekomendasi : row[15],
+      skorRisiko : Number(row[17]) || 0,
+      status : row[18],
+      keterangan : row[19],
+      latitude : row[20],
+      longitude : row[21]
+    };
+
+  });
+
+}
+
+/* ==========================================
+   DASHBOARD SUMMARY
+========================================== */
+
+function getDashboardSummary(){
+
+  const data = getAllData();
+
+  let tinggi = 0;
+  let sedang = 0;
+  let rendah = 0;
+
+  let selesai = 0;
+  let proses = 0;
+  let belum = 0;
+
+  data.forEach(item => {
+
+    const skor = Number(item.skorRisiko);
+
+    if(skor >= 10){
+      tinggi++;
+    }else if(skor >= 5){
+      sedang++;
+    }else{
+      rendah++;
+    }
+
+    switch(String(item.status).toLowerCase()){
+
+      case "selesai":
+        selesai++;
+        break;
+
+      case "diproses":
+        proses++;
+        break;
+
+      default:
+        belum++;
+        break;
+    }
+
+  });
+
+  return {
+    totalLaporan : data.length,
+    tinggi : tinggi,
+    sedang : sedang,
+    rendah : rendah,
+    selesai : selesai,
+    proses : proses,
+    belum : belum
+  };
+
+}
+
+/* ==========================================
+   TAMBAH LAPORAN
+========================================== */
+
+function addLaporan(obj){
+
+  const sh = getSheet();
+
+  sh.appendRow([
+    new Date(),
+    obj.namaPelapor,
+    obj.jabatan,
+    obj.nomorHp,
+    obj.kecamatan,
+    obj.desa,
+    obj.lokasi,
+    obj.tanggal,
+    obj.waktu,
+    obj.kategori,
+    obj.fenomena,
+    obj.tingkat,
+    obj.deskripsi,
+    obj.bukti,
+    obj.tindakan,
+    obj.rekomendasi,
+    obj.pernyataan,
+    obj.skorRisiko,
+    "Belum Ditindaklanjuti",
+    ""
+  ]);
+
+  return {
+    success:true,
+    message:"Data berhasil disimpan"
+  };
+
+}
+
+/* ==========================================
+   HAPUS DATA
+========================================== */
+
+function deleteLaporan(rowNumber){
+
+  const sh = getSheet();
+
+  sh.deleteRow(rowNumber);
+
+  return true;
+
+}
+
+/* ==========================================
+   UPDATE STATUS
+========================================== */
+
+function updateStatus(rowNumber,status){
+
+  const sh = getSheet();
+
+  sh.getRange(rowNumber,19).setValue(status);
+
+  return true;
+
+}
+
+/* ==========================================
+   KATEGORI IPOLEKSOSBUD
+========================================== */
+
+function getKategori(){
+
+  return [
+    "Ideologi",
+    "Politik",
+    "Ekonomi",
+    "Sosial",
+    "Budaya",
+    "Pertahanan",
+    "Keamanan"
+  ];
+
+}
+
+/* ==========================================
+   DATA RISIKO
+========================================== */
+
+function getRiskData(){
+
+  const data = getAllData();
+
+  const result = {
+    tinggi:0,
+    sedang:0,
+    rendah:0
+  };
+
+  data.forEach(item=>{
+
+    const skor = Number(item.skorRisiko);
+
+    if(skor >= 10){
+      result.tinggi++;
+    }
+    else if(skor >=5){
+      result.sedang++;
+    }
+    else{
+      result.rendah++;
+    }
+
+  });
+
+  return result;
+
+}
+
+/* ==========================================
+   DATA KECAMATAN
+========================================== */
+
+function getKecamatanData(){
+
+  const data = getAllData();
+
+  let obj = {};
+
+  data.forEach(item=>{
+
+    if(!obj[item.kecamatan]){
+      obj[item.kecamatan]=0;
+    }
+
+    obj[item.kecamatan]++;
+
+  });
+
+  return obj;
+
+}
+
+/* ==========================================
+   DATA KATEGORI
+========================================== */
+
+function getKategoriData(){
+
+  const data = getAllData();
+
+  let obj = {};
+
+  data.forEach(item=>{
+
+    if(!obj[item.kategori]){
+      obj[item.kategori]=0;
+    }
+
+    obj[item.kategori]++;
+
+  });
+
+  return obj;
+
+}
+
+/* ==========================================
+   DATA PETA
+========================================== */
+
+function getMapData(){
+
+  const data = getAllData();
+
+  return data
+    .filter(x=>x.latitude && x.longitude)
+    .map(x=>({
+
+      lat : Number(x.latitude),
+      lng : Number(x.longitude),
+
+      kategori : x.kategori,
+      fenomena : x.fenomena,
+      kecamatan : x.kecamatan,
+      desa : x.desa,
+
+      skor : x.skorRisiko,
+
+      status : x.status,
+
+      deskripsi : x.deskripsi
+
+    }));
+
+}
+
+/* ==========================================
+   EXPORT EXCEL
+========================================== */
+
+function exportExcel(){
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  return ss.getUrl();
+
+}
+```

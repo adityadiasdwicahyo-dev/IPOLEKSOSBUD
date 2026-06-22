@@ -1,0 +1,511 @@
+```html
+<!-- SCRIPT.HTML -->
+
+<script>
+
+/* ==========================================
+   GLOBAL VARIABLE
+========================================== */
+
+let dashboardLoaded = false;
+let laporanLoaded = false;
+let mapLoaded = false;
+
+/* ==========================================
+   NAVIGASI MENU
+========================================== */
+
+function showDashboard(){
+
+document.getElementById(
+'dashboardArea'
+).style.display='block';
+
+document.getElementById(
+'mapArea'
+).style.display='none';
+
+document.getElementById(
+'laporanArea'
+).style.display='none';
+
+loadSummary();
+
+}
+
+function showMap(){
+
+document.getElementById(
+'dashboardArea'
+).style.display='none';
+
+document.getElementById(
+'mapArea'
+).style.display='block';
+
+document.getElementById(
+'laporanArea'
+).style.display='none';
+
+setTimeout(()=>{
+
+if(typeof initMap === 'function'){
+initMap();
+}
+
+},500);
+
+}
+
+function showLaporan(){
+
+document.getElementById(
+'dashboardArea'
+).style.display='none';
+
+document.getElementById(
+'mapArea'
+).style.display='none';
+
+document.getElementById(
+'laporanArea'
+).style.display='block';
+
+if(typeof loadLaporan === 'function'){
+loadLaporan();
+}
+
+}
+
+/* ==========================================
+   KPI DASHBOARD
+========================================== */
+
+function loadSummary(){
+
+google.script.run
+
+.withSuccessHandler(
+
+function(data){
+
+document.getElementById(
+'totalLaporan'
+).innerHTML =
+data.totalLaporan || 0;
+
+document.getElementById(
+'risikoTinggi'
+).innerHTML =
+data.tinggi || 0;
+
+document.getElementById(
+'diproses'
+).innerHTML =
+data.proses || 0;
+
+document.getElementById(
+'selesai'
+).innerHTML =
+data.selesai || 0;
+
+}
+
+)
+
+.getDashboardSummary();
+
+}
+
+/* ==========================================
+   LOADING
+========================================== */
+
+function showLoading(){
+
+if(
+document.getElementById(
+'loadingOverlay'
+)
+) return;
+
+const html = `
+
+<div
+id="loadingOverlay"
+class="loading-overlay">
+
+<div class="text-center">
+
+<div
+class="spinner-border
+text-success"
+role="status">
+</div>
+
+<br><br>
+
+<strong>
+Memuat Data...
+</strong>
+
+</div>
+
+</div>
+
+`;
+
+document.body.insertAdjacentHTML(
+'beforeend',
+html
+);
+
+}
+
+function hideLoading(){
+
+const el = document.getElementById(
+'loadingOverlay'
+);
+
+if(el){
+el.remove();
+}
+
+}
+
+/* ==========================================
+   SWEET ALERT
+========================================== */
+
+function successAlert(
+title='Berhasil',
+message='Operasi berhasil'
+){
+
+Swal.fire({
+
+icon:'success',
+
+title:title,
+
+text:message
+
+});
+
+}
+
+function errorAlert(
+title='Gagal',
+message='Terjadi kesalahan'
+){
+
+Swal.fire({
+
+icon:'error',
+
+title:title,
+
+text:message
+
+});
+
+}
+
+function warningAlert(
+title='Perhatian',
+message='Periksa kembali data'
+){
+
+Swal.fire({
+
+icon:'warning',
+
+title:title,
+
+text:message
+
+});
+
+}
+
+/* ==========================================
+   EXPORT EXCEL
+========================================== */
+
+function exportExcel(){
+
+showLoading();
+
+google.script.run
+
+.withSuccessHandler(
+
+function(url){
+
+hideLoading();
+
+window.open(
+url,
+'_blank'
+);
+
+successAlert(
+'Export Berhasil',
+'Spreadsheet dibuka'
+);
+
+}
+
+)
+
+.exportExcel();
+
+}
+
+/* ==========================================
+   AUTO REFRESH
+========================================== */
+
+function autoRefresh(){
+
+setInterval(()=>{
+
+loadSummary();
+
+if(
+typeof loadLaporan
+=== 'function'
+){
+loadLaporan();
+}
+
+},300000);
+
+}
+
+/* ==========================================
+   DATE FORMAT
+========================================== */
+
+function formatDate(date){
+
+if(!date) return '';
+
+let d = new Date(date);
+
+return d.toLocaleDateString(
+'id-ID'
+);
+
+}
+
+/* ==========================================
+   RISK BADGE
+========================================== */
+
+function riskBadge(score){
+
+score = Number(score);
+
+if(score >= 10){
+
+return `
+<span class="
+badge bg-danger">
+Tinggi
+</span>
+`;
+
+}
+
+if(score >=5){
+
+return `
+<span class="
+badge bg-warning">
+Sedang
+</span>
+`;
+
+}
+
+return `
+<span class="
+badge bg-success">
+Rendah
+</span>
+`;
+
+}
+
+/* ==========================================
+   STATUS BADGE
+========================================== */
+
+function statusBadge(status){
+
+if(!status){
+
+return `
+<span class="
+badge bg-secondary">
+Belum
+</span>
+`;
+
+}
+
+status = status.toLowerCase();
+
+if(status.includes('selesai')){
+
+return `
+<span class="
+badge bg-success">
+Selesai
+</span>
+`;
+
+}
+
+if(status.includes('proses')){
+
+return `
+<span class="
+badge bg-warning">
+Diproses
+</span>
+`;
+
+}
+
+return `
+<span class="
+badge bg-secondary">
+Belum
+</span>
+`;
+
+}
+
+/* ==========================================
+   CETAK PDF
+========================================== */
+
+function printPage(){
+
+window.print();
+
+}
+
+/* ==========================================
+   FULLSCREEN MAP
+========================================== */
+
+function fullscreenMap(){
+
+const elem =
+document.getElementById(
+'map'
+);
+
+if(
+elem.requestFullscreen
+){
+
+elem.requestFullscreen();
+
+}
+
+}
+
+/* ==========================================
+   SCROLL TOP
+========================================== */
+
+function scrollTopPage(){
+
+window.scrollTo({
+
+top:0,
+
+behavior:'smooth'
+
+});
+
+}
+
+/* ==========================================
+   FLOAT BUTTON
+========================================== */
+
+document.addEventListener(
+
+'DOMContentLoaded',
+
+function(){
+
+const btn =
+
+document.createElement(
+'button'
+);
+
+btn.innerHTML =
+'<i class="fas fa-arrow-up"></i>';
+
+btn.className =
+'btn btn-success';
+
+btn.style.position =
+'fixed';
+
+btn.style.bottom =
+'20px';
+
+btn.style.right =
+'20px';
+
+btn.style.zIndex =
+'9999';
+
+btn.onclick =
+scrollTopPage;
+
+document.body.appendChild(
+btn
+);
+
+}
+
+);
+
+/* ==========================================
+   INITIAL LOAD
+========================================== */
+
+document.addEventListener(
+
+'DOMContentLoaded',
+
+function(){
+
+showLoading();
+
+setTimeout(()=>{
+
+loadSummary();
+
+autoRefresh();
+
+hideLoading();
+
+},1000);
+
+}
+
+);
+
+</script>
+```

@@ -1,0 +1,490 @@
+```html
+<!-- STYLE.HTML -->
+
+<style>
+
+/* ======================================
+   TEMA BAKESBANGPOL HIJAU
+====================================== */
+
+:root{
+
+--utama:#198754;
+--utama-gelap:#146c43;
+--utama-muda:#d1e7dd;
+
+--bahaya:#dc3545;
+--peringatan:#ffc107;
+--info:#0dcaf0;
+
+}
+
+/* ======================================
+   BODY
+====================================== */
+
+body{
+
+background:#f4f6f9;
+
+font-family:
+'Source Sans Pro',
+sans-serif;
+
+}
+
+/* ======================================
+   SIDEBAR
+====================================== */
+
+.main-sidebar{
+
+background:
+linear-gradient(
+180deg,
+#146c43,
+#198754
+);
+
+}
+
+.brand-link{
+
+background:
+rgba(
+255,
+255,
+255,
+0.08
+);
+
+border-bottom:
+1px solid rgba(
+255,
+255,
+255,
+0.15
+);
+
+}
+
+.brand-text{
+
+font-weight:700;
+
+color:white !important;
+
+}
+
+/* ======================================
+   MENU
+====================================== */
+
+.nav-sidebar
+.nav-link{
+
+color:
+rgba(
+255,
+255,
+255,
+0.9
+);
+
+margin-bottom:5px;
+
+border-radius:8px;
+
+}
+
+.nav-sidebar
+.nav-link:hover{
+
+background:
+rgba(
+255,
+255,
+255,
+0.15
+);
+
+}
+
+.nav-sidebar
+.nav-link.active{
+
+background:
+white !important;
+
+color:
+var(--utama) !important;
+
+font-weight:bold;
+
+}
+
+/* ======================================
+   HEADER
+====================================== */
+
+.main-header{
+
+background:white;
+
+border-bottom:
+3px solid
+var(--utama);
+
+}
+
+/* ======================================
+   CARD
+====================================== */
+
+.card{
+
+border:none;
+
+border-radius:15px;
+
+box-shadow:
+0 2px 15px
+rgba(
+0,
+0,
+0,
+0.08
+);
+
+}
+
+.card-header{
+
+border-top-left-radius:15px !important;
+
+border-top-right-radius:15px !important;
+
+font-weight:bold;
+
+}
+
+/* ======================================
+   KPI BOX
+====================================== */
+
+.small-box{
+
+border-radius:15px;
+
+overflow:hidden;
+
+box-shadow:
+0 4px 15px
+rgba(
+0,
+0,
+0,
+0.08
+);
+
+}
+
+.small-box .icon{
+
+opacity:0.2;
+
+}
+
+/* ======================================
+   INFO BOX
+====================================== */
+
+.info-box{
+
+border-radius:15px;
+
+box-shadow:
+0 2px 12px
+rgba(
+0,
+0,
+0,
+0.08
+);
+
+}
+
+/* ======================================
+   BUTTON
+====================================== */
+
+.btn-success{
+
+background:
+var(--utama);
+
+border:
+var(--utama);
+
+}
+
+.btn-success:hover{
+
+background:
+var(--utama-gelap);
+
+}
+
+/* ======================================
+   TABLE
+====================================== */
+
+.table{
+
+font-size:14px;
+
+}
+
+.table thead{
+
+background:
+var(--utama);
+
+color:white;
+
+}
+
+.table-bordered{
+
+border-radius:10px;
+
+overflow:hidden;
+
+}
+
+/* ======================================
+   DATATABLE
+====================================== */
+
+.dataTables_wrapper
+.dt-buttons{
+
+margin-bottom:10px;
+
+}
+
+.dt-button{
+
+background:
+var(--utama) !important;
+
+color:white !important;
+
+border:none !important;
+
+border-radius:5px !important;
+
+}
+
+/* ======================================
+   MAP
+====================================== */
+
+#map{
+
+border-radius:15px;
+
+overflow:hidden;
+
+box-shadow:
+0 4px 15px
+rgba(
+0,
+0,
+0,
+0.15
+);
+
+}
+
+/* ======================================
+   LEGEND
+====================================== */
+
+.legend{
+
+background:white;
+
+padding:12px;
+
+line-height:22px;
+
+border-radius:10px;
+
+box-shadow:
+0 0 15px
+rgba(
+0,
+0,
+0,
+0.15
+);
+
+}
+
+.legend i{
+
+width:18px;
+
+height:18px;
+
+float:left;
+
+margin-right:8px;
+
+opacity:0.8;
+
+}
+
+/* ======================================
+   MODAL
+====================================== */
+
+.modal-content{
+
+border-radius:15px;
+
+border:none;
+
+}
+
+.modal-header{
+
+background:
+var(--utama);
+
+color:white;
+
+}
+
+/* ======================================
+   FORM
+====================================== */
+
+.form-control{
+
+border-radius:8px;
+
+}
+
+.form-control:focus{
+
+border-color:
+var(--utama);
+
+box-shadow:
+0 0 0 0.2rem
+rgba(
+25,
+135,
+84,
+0.25
+);
+
+}
+
+/* ======================================
+   FOOTER
+====================================== */
+
+.main-footer{
+
+background:white;
+
+border-top:
+3px solid
+var(--utama);
+
+}
+
+/* ======================================
+   SCROLLBAR
+====================================== */
+
+::-webkit-scrollbar{
+
+width:8px;
+
+}
+
+::-webkit-scrollbar-track{
+
+background:#f1f1f1;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+background:
+var(--utama);
+
+border-radius:10px;
+
+}
+
+/* ======================================
+   LOADING
+====================================== */
+
+.loading-overlay{
+
+position:fixed;
+
+top:0;
+
+left:0;
+
+width:100%;
+
+height:100%;
+
+background:
+rgba(
+255,
+255,
+255,
+0.8
+);
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+z-index:99999;
+
+}
+
+/* ======================================
+   RESPONSIVE
+====================================== */
+
+@media(max-width:768px){
+
+.small-box h3{
+
+font-size:22px;
+
+}
+
+.card-title{
+
+font-size:15px;
+
+}
+
+}
+
+</style>
+```

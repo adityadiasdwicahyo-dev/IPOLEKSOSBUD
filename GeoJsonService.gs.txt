@@ -1,0 +1,29 @@
+function getRiskGeoJson(){
+
+  const file =
+    DriveApp.getFileById(
+      GEOJSON_FILE_ID
+    );
+
+  const geojson =
+    JSON.parse(
+      file.getBlob()
+          .getDataAsString()
+    );
+
+  const summary =
+    getDashboardSummary();
+
+  geojson.features.forEach(f=>{
+
+    f.properties.name =
+      "Kabupaten Probolinggo";
+
+    f.properties.score =
+      summary.totalLaporan;
+
+  });
+
+  return geojson;
+
+}

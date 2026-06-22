@@ -1,0 +1,549 @@
+```javascript
+/*************************************************
+ * DATASERVICE.GS
+ * CRUD + Upload File + Search + Filter
+ *************************************************/
+
+const SHEET_NAME = "DATA_IPOLEKSOSBUD";
+
+/* ==========================================
+   SHEET
+========================================== */
+
+function getSheet() {
+
+  const ss =
+    SpreadsheetApp.getActiveSpreadsheet();
+
+  return ss.getSheetByName(
+    SHEET_NAME
+  );
+
+}
+
+/* ==========================================
+   GET ALL DATA
+========================================== */
+
+function getAllData() {
+
+  const sh = getSheet();
+
+  const values =
+    sh.getDataRange()
+      .getValues();
+
+  if(values.length <= 1){
+    return [];
+  }
+
+  const headers =
+    values.shift();
+
+  return values.map(
+    (row,index) => ({
+
+      rowNumber:index + 2,
+
+      timestamp:row[0],
+
+      namaPelapor:row[1],
+
+      jabatan:row[2],
+
+      nomorHp:row[3],
+
+      kecamatan:row[4],
+
+      desa:row[5],
+
+      lokasi:row[6],
+
+      tanggal:row[7],
+
+      waktu:row[8],
+
+      kategori:row[9],
+
+      fenomena:row[10],
+
+      tingkat:row[11],
+
+      deskripsi:row[12],
+
+      bukti:row[13],
+
+      tindakan:row[14],
+
+      rekomendasi:row[15],
+
+      pernyataan:row[16],
+
+      skorRisiko:row[17],
+
+      status:row[18],
+
+      keterangan:row[19],
+
+      latitude:row[20],
+
+      longitude:row[21]
+
+    })
+
+  );
+
+}
+
+/* ==========================================
+   GET BY ROW
+========================================== */
+
+function getDataByRow(row) {
+
+  const sh = getSheet();
+
+  const data =
+    sh.getRange(row,1,1,22)
+      .getValues()[0];
+
+  return {
+
+    rowNumber:row,
+
+    timestamp:data[0],
+
+    namaPelapor:data[1],
+
+    jabatan:data[2],
+
+    nomorHp:data[3],
+
+    kecamatan:data[4],
+
+    desa:data[5],
+
+    lokasi:data[6],
+
+    tanggal:data[7],
+
+    waktu:data[8],
+
+    kategori:data[9],
+
+    fenomena:data[10],
+
+    tingkat:data[11],
+
+    deskripsi:data[12],
+
+    bukti:data[13],
+
+    tindakan:data[14],
+
+    rekomendasi:data[15],
+
+    pernyataan:data[16],
+
+    skorRisiko:data[17],
+
+    status:data[18],
+
+    keterangan:data[19],
+
+    latitude:data[20],
+
+    longitude:data[21]
+
+  };
+
+}
+
+/* ==========================================
+   INSERT
+========================================== */
+
+function addLaporan(obj) {
+
+  const sh = getSheet();
+
+  sh.appendRow([
+
+    new Date(),
+
+    obj.namaPelapor,
+
+    obj.jabatan,
+
+    obj.nomorHp,
+
+    obj.kecamatan,
+
+    obj.desa,
+
+    obj.lokasi,
+
+    obj.tanggal,
+
+    obj.waktu,
+
+    obj.kategori,
+
+    obj.fenomena,
+
+    obj.tingkat,
+
+    obj.deskripsi,
+
+    obj.bukti || "",
+
+    obj.tindakan,
+
+    obj.rekomendasi,
+
+    obj.pernyataan || "",
+
+    obj.skorRisiko || 0,
+
+    "Belum Ditindaklanjuti",
+
+    "",
+
+    obj.latitude || "",
+
+    obj.longitude || ""
+
+  ]);
+
+  return true;
+
+}
+
+/* ==========================================
+   UPDATE
+========================================== */
+
+function updateLaporan(row,obj){
+
+  const sh = getSheet();
+
+  sh.getRange(row,2).setValue(
+    obj.namaPelapor
+  );
+
+  sh.getRange(row,3).setValue(
+    obj.jabatan
+  );
+
+  sh.getRange(row,4).setValue(
+    obj.nomorHp
+  );
+
+  sh.getRange(row,5).setValue(
+    obj.kecamatan
+  );
+
+  sh.getRange(row,6).setValue(
+    obj.desa
+  );
+
+  sh.getRange(row,7).setValue(
+    obj.lokasi
+  );
+
+  sh.getRange(row,8).setValue(
+    obj.tanggal
+  );
+
+  sh.getRange(row,9).setValue(
+    obj.waktu
+  );
+
+  sh.getRange(row,10).setValue(
+    obj.kategori
+  );
+
+  sh.getRange(row,11).setValue(
+    obj.fenomena
+  );
+
+  sh.getRange(row,12).setValue(
+    obj.tingkat
+  );
+
+  sh.getRange(row,13).setValue(
+    obj.deskripsi
+  );
+
+  sh.getRange(row,15).setValue(
+    obj.tindakan
+  );
+
+  sh.getRange(row,16).setValue(
+    obj.rekomendasi
+  );
+
+  sh.getRange(row,18).setValue(
+    obj.skorRisiko
+  );
+
+  sh.getRange(row,21).setValue(
+    obj.latitude
+  );
+
+  sh.getRange(row,22).setValue(
+    obj.longitude
+  );
+
+  return true;
+
+}
+
+/* ==========================================
+   DELETE
+========================================== */
+
+function deleteLaporan(row){
+
+  getSheet()
+  .deleteRow(row);
+
+  return true;
+
+}
+
+/* ==========================================
+   UPDATE STATUS
+========================================== */
+
+function updateStatus(
+  row,
+  status
+){
+
+  getSheet()
+  .getRange(row,19)
+  .setValue(status);
+
+  return true;
+
+}
+
+/* ==========================================
+   SEARCH
+========================================== */
+
+function searchData(keyword){
+
+  const data =
+    getAllData();
+
+  keyword =
+    String(keyword)
+    .toLowerCase();
+
+  return data.filter(item => {
+
+    return JSON.stringify(item)
+      .toLowerCase()
+      .includes(keyword);
+
+  });
+
+}
+
+/* ==========================================
+   FILTER
+========================================== */
+
+function filterData(
+  kategori,
+  kecamatan
+){
+
+  let data =
+    getAllData();
+
+  if(kategori){
+
+    data =
+      data.filter(
+        x =>
+        x.kategori ==
+        kategori
+      );
+
+  }
+
+  if(kecamatan){
+
+    data =
+      data.filter(
+        x =>
+        x.kecamatan ==
+        kecamatan
+      );
+
+  }
+
+  return data;
+
+}
+
+/* ==========================================
+   PAGINATION
+========================================== */
+
+function getPage(
+  page,
+  limit
+){
+
+  const data =
+    getAllData();
+
+  const start =
+    (page - 1) * limit;
+
+  return {
+
+    total:data.length,
+
+    page:page,
+
+    limit:limit,
+
+    rows:
+      data.slice(
+        start,
+        start + limit
+      )
+
+  };
+
+}
+
+/* ==========================================
+   UPLOAD FILE GOOGLE DRIVE
+========================================== */
+
+function uploadFile(
+  base64,
+  fileName,
+  mimeType
+){
+
+  const folderId =
+    "GANTI_DENGAN_FOLDER_ID";
+
+  const folder =
+    DriveApp.getFolderById(
+      folderId
+    );
+
+  const bytes =
+    Utilities.base64Decode(
+      base64
+    );
+
+  const blob =
+    Utilities.newBlob(
+      bytes,
+      mimeType,
+      fileName
+    );
+
+  const file =
+    folder.createFile(
+      blob
+    );
+
+  file.setSharing(
+    DriveApp.Access.ANYONE_WITH_LINK,
+    DriveApp.Permission.VIEW
+  );
+
+  return {
+
+    url:file.getUrl(),
+
+    name:file.getName(),
+
+    id:file.getId()
+
+  };
+
+}
+
+/* ==========================================
+   GET UNIQUE KECAMATAN
+========================================== */
+
+function getKecamatanList(){
+
+  const data =
+    getAllData();
+
+  const list =
+    [...new Set(
+
+      data.map(
+        x =>
+        x.kecamatan
+      )
+
+    )];
+
+  return list.sort();
+
+}
+
+/* ==========================================
+   GET UNIQUE KATEGORI
+========================================== */
+
+function getKategoriList(){
+
+  const data =
+    getAllData();
+
+  const list =
+    [...new Set(
+
+      data.map(
+        x =>
+        x.kategori
+      )
+
+    )];
+
+  return list.sort();
+
+}
+
+/* ==========================================
+   AUTO SCORING RISIKO
+========================================== */
+
+function calculateRiskScore(
+  tingkat
+){
+
+  switch(
+    String(tingkat)
+    .toLowerCase()
+  ){
+
+    case "tinggi":
+      return 10;
+
+    case "sedang":
+      return 5;
+
+    default:
+      return 1;
+
+  }
+
+}
+```

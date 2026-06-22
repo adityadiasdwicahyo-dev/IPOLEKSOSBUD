@@ -1,0 +1,683 @@
+```html
+<!-- LAPORAN.HTML -->
+
+<div class="row">
+
+    <div class="col-12">
+
+        <div class="card card-success">
+
+            <div class="card-header">
+
+                <h3 class="card-title">
+                    Data Laporan IPOLEKSOSBUD
+                </h3>
+
+                <div class="card-tools">
+
+                    <button
+                        class="btn btn-primary btn-sm"
+                        onclick="showFormLaporan()">
+
+                        <i class="fas fa-plus"></i>
+                        Tambah Laporan
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <!-- FILTER -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-4">
+
+                        <select
+                            id="filterKategoriTable"
+                            class="form-control">
+
+                            <option value="">
+                                Semua Kategori
+                            </option>
+
+                            <option>Ideologi</option>
+                            <option>Politik</option>
+                            <option>Ekonomi</option>
+                            <option>Sosial</option>
+                            <option>Budaya</option>
+                            <option>Pertahanan</option>
+                            <option>Keamanan</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <input
+                            type="date"
+                            id="filterTanggal"
+                            class="form-control">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <button
+                            class="btn btn-success"
+                            onclick="loadLaporan()">
+
+                            Filter
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- TABLE -->
+
+                <table
+                    id="tblLaporan"
+                    class="table table-bordered table-striped">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>Tanggal</th>
+                        <th>Kecamatan</th>
+                        <th>Kategori</th>
+                        <th>Fenomena</th>
+                        <th>Risiko</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL TAMBAH LAPORAN -->
+
+<div
+class="modal fade"
+id="modalLaporan">
+
+<div
+class="modal-dialog modal-xl">
+
+<div
+class="modal-content">
+
+<div
+class="modal-header bg-success">
+
+<h5 class="modal-title">
+
+Input Laporan IPOLEKSOSBUD
+
+</h5>
+
+<button
+type="button"
+class="close"
+data-dismiss="modal">
+
+<span>&times;</span>
+
+</button>
+
+</div>
+
+<div class="modal-body">
+
+<form id="formLaporan">
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label>Nama Pelapor</label>
+
+<input
+type="text"
+id="namaPelapor"
+class="form-control">
+
+</div>
+
+<div class="col-md-6">
+
+<label>Jabatan</label>
+
+<input
+type="text"
+id="jabatan"
+class="form-control">
+
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label>Nomor HP</label>
+
+<input
+type="text"
+id="nomorHp"
+class="form-control">
+
+</div>
+
+<div class="col-md-6">
+
+<label>Kecamatan</label>
+
+<input
+type="text"
+id="kecamatan"
+class="form-control">
+
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label>Desa/Kelurahan</label>
+
+<input
+type="text"
+id="desa"
+class="form-control">
+
+</div>
+
+<div class="col-md-6">
+
+<label>Lokasi Detail</label>
+
+<input
+type="text"
+id="lokasi"
+class="form-control">
+
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-4">
+
+<label>Tanggal</label>
+
+<input
+type="date"
+id="tanggal"
+class="form-control">
+
+</div>
+
+<div class="col-md-4">
+
+<label>Waktu</label>
+
+<input
+type="time"
+id="waktu"
+class="form-control">
+
+</div>
+
+<div class="col-md-4">
+
+<label>Kategori</label>
+
+<select
+id="kategori"
+class="form-control">
+
+<option>Ideologi</option>
+<option>Politik</option>
+<option>Ekonomi</option>
+<option>Sosial</option>
+<option>Budaya</option>
+<option>Pertahanan</option>
+<option>Keamanan</option>
+
+</select>
+
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label>Jenis Fenomena</label>
+
+<input
+type="text"
+id="fenomena"
+class="form-control">
+
+</div>
+
+<div class="col-md-6">
+
+<label>Tingkat Fenomena</label>
+
+<select
+id="tingkat"
+class="form-control">
+
+<option>Rendah</option>
+<option>Sedang</option>
+<option>Tinggi</option>
+
+</select>
+
+</div>
+
+</div>
+
+<br>
+
+<label>Deskripsi Fenomena</label>
+
+<textarea
+id="deskripsi"
+rows="5"
+class="form-control">
+</textarea>
+
+<br>
+
+<label>Tindakan</label>
+
+<textarea
+id="tindakan"
+rows="3"
+class="form-control">
+</textarea>
+
+<br>
+
+<label>Rekomendasi</label>
+
+<textarea
+id="rekomendasi"
+rows="3"
+class="form-control">
+</textarea>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label>Latitude</label>
+
+<input
+type="number"
+step="any"
+id="latitude"
+class="form-control">
+
+</div>
+
+<div class="col-md-6">
+
+<label>Longitude</label>
+
+<input
+type="number"
+step="any"
+id="longitude"
+class="form-control">
+
+</div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<div class="col-md-6">
+
+<label>Skor Risiko</label>
+
+<input
+type="number"
+id="skorRisiko"
+class="form-control">
+
+</div>
+
+<div class="col-md-6">
+
+<label>Upload Bukti</label>
+
+<input
+type="file"
+id="bukti"
+class="form-control">
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+<div class="modal-footer">
+
+<button
+class="btn btn-success"
+onclick="saveLaporan()">
+
+Simpan
+
+</button>
+
+<button
+class="btn btn-secondary"
+data-dismiss="modal">
+
+Tutup
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ==================================
+   LOAD TABLE
+================================== */
+
+function loadLaporan(){
+
+google.script.run
+
+.withSuccessHandler(
+
+function(data){
+
+if($.fn.DataTable.isDataTable(
+'#tblLaporan'
+)){
+$('#tblLaporan').DataTable().destroy();
+}
+
+let tbody = '';
+
+data.forEach((item,index)=>{
+
+tbody += `
+
+<tr>
+
+<td>${item.tanggal}</td>
+
+<td>${item.kecamatan}</td>
+
+<td>${item.kategori}</td>
+
+<td>${item.fenomena}</td>
+
+<td>${item.skorRisiko}</td>
+
+<td>${item.status}</td>
+
+<td>
+
+<button
+class="btn btn-danger btn-sm"
+onclick="hapusData(${index+2})">
+
+Hapus
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+$('#tblLaporan tbody')
+.html(tbody);
+
+$('#tblLaporan').DataTable({
+
+responsive:true,
+
+pageLength:25,
+
+dom:'Bfrtip',
+
+buttons:[
+'excel',
+'pdf',
+'print'
+]
+
+});
+
+}
+
+)
+
+.getAllData();
+
+}
+
+/* ==================================
+   MODAL
+================================== */
+
+function showFormLaporan(){
+
+$('#modalLaporan').modal(
+'show'
+);
+
+}
+
+/* ==================================
+   SAVE
+================================== */
+
+function saveLaporan(){
+
+let obj = {
+
+namaPelapor:
+$('#namaPelapor').val(),
+
+jabatan:
+$('#jabatan').val(),
+
+nomorHp:
+$('#nomorHp').val(),
+
+kecamatan:
+$('#kecamatan').val(),
+
+desa:
+$('#desa').val(),
+
+lokasi:
+$('#lokasi').val(),
+
+tanggal:
+$('#tanggal').val(),
+
+waktu:
+$('#waktu').val(),
+
+kategori:
+$('#kategori').val(),
+
+fenomena:
+$('#fenomena').val(),
+
+tingkat:
+$('#tingkat').val(),
+
+deskripsi:
+$('#deskripsi').val(),
+
+tindakan:
+$('#tindakan').val(),
+
+rekomendasi:
+$('#rekomendasi').val(),
+
+latitude:
+$('#latitude').val(),
+
+longitude:
+$('#longitude').val(),
+
+skorRisiko:
+$('#skorRisiko').val(),
+
+bukti:''
+
+};
+
+google.script.run
+
+.withSuccessHandler(
+
+function(){
+
+Swal.fire(
+'Berhasil',
+'Data tersimpan',
+'success'
+);
+
+$('#modalLaporan')
+.modal('hide');
+
+loadLaporan();
+
+}
+
+)
+
+.addLaporan(obj);
+
+}
+
+/* ==================================
+   DELETE
+================================== */
+
+function hapusData(row){
+
+Swal.fire({
+
+title:'Hapus Data?',
+
+icon:'warning',
+
+showCancelButton:true
+
+})
+
+.then((result)=>{
+
+if(result.isConfirmed){
+
+google.script.run
+
+.withSuccessHandler(
+
+function(){
+
+loadLaporan();
+
+Swal.fire(
+'Berhasil',
+'Data dihapus',
+'success'
+);
+
+}
+
+)
+
+.deleteLaporan(row);
+
+}
+
+});
+
+}
+
+/* ==================================
+   INIT
+================================== */
+
+document.addEventListener(
+
+'DOMContentLoaded',
+
+function(){
+
+loadLaporan();
+
+}
+
+);
+
+</script>
+```

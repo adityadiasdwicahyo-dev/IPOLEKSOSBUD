@@ -1,0 +1,425 @@
+```javascript
+/*************************************************
+ * DASHBOARD.GS
+ * Statistik Dashboard IPOLEKSOSBUD
+ *************************************************/
+
+const SHEET_NAME = "DATA_IPOLEKSOSBUD";
+
+/* ==========================================
+   DASHBOARD SUMMARY
+========================================== */
+
+function getDashboardSummary() {
+
+  const data = getAllData();
+
+  let total = data.length;
+
+  let tinggi = 0;
+  let sedang = 0;
+  let rendah = 0;
+
+  let selesai = 0;
+  let proses = 0;
+  let belum = 0;
+
+  data.forEach(item => {
+
+    const skor =
+      Number(item.skorRisiko || 0);
+
+    if (skor >= 10) {
+      tinggi++;
+    }
+    else if (skor >= 5) {
+      sedang++;
+    }
+    else {
+      rendah++;
+    }
+
+    const status =
+      String(item.status || '')
+      .toLowerCase();
+
+    if (status.includes('selesai')) {
+
+      selesai++;
+
+    } else if (
+      status.includes('proses')
+    ) {
+
+      proses++;
+
+    } else {
+
+      belum++;
+
+    }
+
+  });
+
+  return {
+
+    totalLaporan: total,
+
+    tinggi: tinggi,
+
+    sedang: sedang,
+
+    rendah: rendah,
+
+    selesai: selesai,
+
+    proses: proses,
+
+    belum: belum
+
+  };
+
+}
+
+/* ==========================================
+   TREN BULANAN
+========================================== */
+
+function getMonthlyTrend() {
+
+  const data = getAllData();
+
+  let result = {};
+
+  data.forEach(item => {
+
+    if (!item.tanggal) return;
+
+    const d =
+      new Date(item.tanggal);
+
+    const bulan =
+      Utilities.formatDate(
+        d,
+        Session.getScriptTimeZone(),
+        "MMM yyyy"
+      );
+
+    if (!result[bulan]) {
+      result[bulan] = 0;
+    }
+
+    result[bulan]++;
+
+  });
+
+  return result;
+
+}
+
+/* ==========================================
+   DISTRIBUSI RISIKO
+========================================== */
+
+function getRiskData() {
+
+  const data = getAllData();
+
+  let tinggi = 0;
+  let sedang = 0;
+  let rendah = 0;
+
+  data.forEach(item => {
+
+    const skor =
+      Number(item.skorRisiko || 0);
+
+    if (skor >= 10) {
+
+      tinggi++;
+
+    }
+    else if (skor >= 5) {
+
+      sedang++;
+
+    }
+    else {
+
+      rendah++;
+
+    }
+
+  });
+
+  return {
+
+    tinggi: tinggi,
+    sedang: sedang,
+    rendah: rendah
+
+  };
+
+}
+
+/* ==========================================
+   KATEGORI IPOLEKSOSBUD
+========================================== */
+
+function getKategoriData() {
+
+  const data = getAllData();
+
+  let kategori = {};
+
+  data.forEach(item => {
+
+    let key =
+      item.kategori || "Lainnya";
+
+    if (!kategori[key]) {
+
+      kategori[key] = 0;
+
+    }
+
+    kategori[key]++;
+
+  });
+
+  return kategori;
+
+}
+
+/* ==========================================
+   DATA KECAMATAN
+========================================== */
+
+function getKecamatanData() {
+
+  const data = getAllData();
+
+  let kecamatan = {};
+
+  data.forEach(item => {
+
+    let key =
+      item.kecamatan || "Tidak Diketahui";
+
+    if (!kecamatan[key]) {
+
+      kecamatan[key] = 0;
+
+    }
+
+    kecamatan[key]++;
+
+  });
+
+  return kecamatan;
+
+}
+
+/* ==========================================
+   TOP 10 KECAMATAN
+========================================== */
+
+function getTopKecamatan() {
+
+  const data =
+    getKecamatanData();
+
+  let arr = [];
+
+  Object.keys(data)
+  .forEach(kec => {
+
+    arr.push({
+
+      kecamatan: kec,
+
+      jumlah: data[kec]
+
+    });
+
+  });
+
+  arr.sort(
+    (a,b) =>
+    b.jumlah - a.jumlah
+  );
+
+  return arr.slice(0,10);
+
+}
+
+/* ==========================================
+   STATUS LAPORAN
+========================================== */
+
+function getStatusData() {
+
+  const data =
+    getAllData();
+
+  let result = {
+
+    selesai:0,
+    proses:0,
+    belum:0
+
+  };
+
+  data.forEach(item => {
+
+    const status =
+      String(item.status || '')
+      .toLowerCase();
+
+    if (
+      status.includes('selesai')
+    ) {
+
+      result.selesai++;
+
+    }
+
+    else if (
+      status.includes('proses')
+    ) {
+
+      result.proses++;
+
+    }
+
+    else {
+
+      result.belum++;
+
+    }
+
+  });
+
+  return result;
+
+}
+
+/* ==========================================
+   DATA HEATMAP
+========================================== */
+
+function getHeatMapData() {
+
+  const data =
+    getAllData();
+
+  return data
+
+  .filter(x =>
+    x.latitude &&
+    x.longitude
+  )
+
+  .map(x => [
+
+    Number(x.latitude),
+
+    Number(x.longitude),
+
+    Number(
+      x.skorRisiko || 1
+    )
+
+  ]);
+
+}
+
+/* ==========================================
+   RANKING RISIKO
+========================================== */
+
+function getRiskRanking() {
+
+  const data =
+    getAllData();
+
+  let obj = {};
+
+  data.forEach(item => {
+
+    let kec =
+      item.kecamatan;
+
+    let skor =
+      Number(
+        item.skorRisiko || 0
+      );
+
+    if (!obj[kec]) {
+
+      obj[kec] = 0;
+
+    }
+
+    obj[kec] += skor;
+
+  });
+
+  let ranking = [];
+
+  Object.keys(obj)
+  .forEach(kec => {
+
+    ranking.push({
+
+      kecamatan:kec,
+
+      totalSkor:obj[kec]
+
+    });
+
+  });
+
+  ranking.sort(
+    (a,b)=>
+    b.totalSkor -
+    a.totalSkor
+  );
+
+  return ranking;
+
+}
+
+/* ==========================================
+   DASHBOARD EKSEKUTIF
+========================================== */
+
+function getExecutiveDashboard() {
+
+  return {
+
+    summary :
+      getDashboardSummary(),
+
+    kategori :
+      getKategoriData(),
+
+    kecamatan :
+      getKecamatanData(),
+
+    risiko :
+      getRiskData(),
+
+    status :
+      getStatusData(),
+
+    ranking :
+      getRiskRanking(),
+
+    trend :
+      getMonthlyTrend()
+
+  };
+
+}
+```

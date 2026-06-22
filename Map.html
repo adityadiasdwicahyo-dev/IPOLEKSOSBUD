@@ -1,0 +1,429 @@
+<div class="card card-success">
+
+    <div class="card-header">
+
+        <h3 class="card-title">
+
+            Peta IPOLEKSOSBUD Kabupaten Probolinggo
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="mb-3">
+
+            <button
+                class="btn btn-success"
+                onclick="loadKabupaten()">
+
+                Polygon
+
+            </button>
+
+            <button
+                class="btn btn-primary"
+                onclick="loadMarkers()">
+
+                Marker
+
+            </button>
+
+            <button
+                class="btn btn-warning"
+                onclick="loadHeatMap()">
+
+                Heatmap
+
+            </button>
+
+            <button
+                class="btn btn-danger"
+                onclick="clearLayers()">
+
+                Reset
+
+            </button>
+
+        </div>
+
+        <div id="map"
+             style="
+             height:700px;
+             width:100%;
+             border-radius:10px;">
+        </div>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<script>
+
+let map;
+let polygonLayer;
+let markerLayer;
+let heatLayer;
+
+/* ======================================
+   INIT
+====================================== */
+
+function initMap(){
+
+    if(map){
+
+        map.remove();
+
+    }
+
+    map = L.map('map');
+
+    map.setView(
+        [-7.83,113.22],
+        10
+    );
+
+    L.tileLayer(
+
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+
+        {
+            maxZoom:19,
+            attribution:'OpenStreetMap'
+        }
+
+    ).addTo(map);
+
+    loadKabupaten();
+
+    addLegend();
+
+}
+
+/* ======================================
+   POLYGON
+====================================== */
+
+function loadKabupaten(){
+
+    google.script.run
+
+    .withSuccessHandler(
+
+        function(data){
+
+            if(polygonLayer){
+
+                map.removeLayer(
+                    polygonLayer
+                );
+
+            }
+
+            polygonLayer =
+
+            L.geoJSON(
+
+                data,
+
+                {
+
+                    style:function(){
+
+                        return {
+
+                            color:'#198754',
+
+                            weight:3,
+
+                            fillColor:'#28a745',
+
+                            fillOpacity:0.2
+
+                        };
+
+                    },
+
+                    onEachFeature:
+                    function(feature,layer){
+
+                        layer.bindPopup(
+
+                            '<b>Kabupaten Probolinggo</b>'
+
+                        );
+
+                    }
+
+                }
+
+            ).addTo(map);
+
+            map.fitBounds(
+
+                polygonLayer.getBounds()
+
+            );
+
+        }
+
+    )
+
+    .getRiskGeoJson();
+
+}
+
+/* ======================================
+   MARKER
+====================================== */
+
+function loadMarkers(){
+
+    google.script.run
+
+    .withSuccessHandler(
+
+        function(rows){
+
+            if(markerLayer){
+
+                map.removeLayer(
+                    markerLayer
+                );
+
+            }
+
+            markerLayer =
+            L.layerGroup();
+
+            rows.forEach(r=>{
+
+                let color =
+                '#28a745';
+
+                if(r.skor >= 10){
+
+                    color =
+                    '#dc3545';
+
+                }
+                else if(r.skor >= 5){
+
+                    color =
+                    '#ffc107';
+
+                }
+
+                let marker =
+
+                L.circleMarker(
+
+                    [
+
+                    r.lat,
+
+                    r.lng
+
+                    ],
+
+                    {
+
+                        radius:8,
+
+                        fillColor:color,
+
+                        color:'#fff',
+
+                        weight:1,
+
+                        fillOpacity:0.9
+
+                    }
+
+                );
+
+                marker.bindPopup(
+
+                    '<b>Kecamatan :</b> '
+                    + r.kecamatan +
+
+                    '<br><b>Desa :</b> '
+                    + r.desa +
+
+                    '<br><b>Kategori :</b> '
+                    + r.kategori +
+
+                    '<br><b>Fenomena :</b> '
+                    + r.fenomena +
+
+                    '<br><b>Skor :</b> '
+                    + r.skor +
+
+                    '<br><b>Status :</b> '
+                    + r.status
+
+                );
+
+                markerLayer.addLayer(
+                    marker
+                );
+
+            });
+
+            markerLayer.addTo(map);
+
+        }
+
+    )
+
+    .getMapData();
+
+}
+
+/* ======================================
+   HEATMAP
+====================================== */
+
+function loadHeatMap(){
+
+    google.script.run
+
+    .withSuccessHandler(
+
+        function(points){
+
+            if(heatLayer){
+
+                map.removeLayer(
+                    heatLayer
+                );
+
+            }
+
+            heatLayer =
+
+            L.heatLayer(
+
+                points,
+
+                {
+
+                    radius:30,
+
+                    blur:25,
+
+                    maxZoom:17
+
+                }
+
+            ).addTo(map);
+
+        }
+
+    )
+
+    .getHeatMapLeaflet();
+
+}
+
+/* ======================================
+   RESET
+====================================== */
+
+function clearLayers(){
+
+    if(markerLayer){
+
+        map.removeLayer(
+            markerLayer
+        );
+
+    }
+
+    if(heatLayer){
+
+        map.removeLayer(
+            heatLayer
+        );
+
+    }
+
+}
+
+/* ======================================
+   LEGEND
+====================================== */
+
+function addLegend(){
+
+    const legend =
+
+    L.control({
+
+        position:'bottomright'
+
+    });
+
+    legend.onAdd = function(){
+
+        const div =
+
+        L.DomUtil.create(
+            'div',
+            'legend'
+        );
+
+        div.innerHTML =
+
+        '<b>Risiko</b><br>' +
+
+        '<span style="color:#28a745">●</span> Rendah<br>' +
+
+        '<span style="color:#ffc107">●</span> Sedang<br>' +
+
+        '<span style="color:#dc3545">●</span> Tinggi';
+
+        return div;
+
+    };
+
+    legend.addTo(map);
+
+}
+
+/* ======================================
+   START
+====================================== */
+
+document.addEventListener(
+
+    'DOMContentLoaded',
+
+    function(){
+
+        setTimeout(
+
+            function(){
+
+                initMap();
+
+            },
+
+            500
+
+        );
+
+    }
+
+);
+
+</script>

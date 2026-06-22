@@ -1,0 +1,147 @@
+/*************************************************
+ * UPLOADSERVICE.GS
+ *************************************************/
+
+const DRIVE_FOLDER_ID =
+"GANTI_FOLDER_ID";
+
+function uploadEvidence(
+  base64,
+  fileName,
+  mimeType
+){
+
+  try{
+
+    const folder =
+      DriveApp.getFolderById(
+        DRIVE_FOLDER_ID
+      );
+
+    const bytes =
+      Utilities.base64Decode(
+        base64
+      );
+
+    const blob =
+      Utilities.newBlob(
+        bytes,
+        mimeType,
+        fileName
+      );
+
+    const file =
+      folder.createFile(
+        blob
+      );
+
+    file.setSharing(
+
+      DriveApp.Access
+      .ANYONE_WITH_LINK,
+
+      DriveApp.Permission
+      .VIEW
+
+    );
+
+    return {
+
+      success:true,
+
+      fileId:
+      file.getId(),
+
+      url:
+      file.getUrl(),
+
+      name:
+      file.getName()
+
+    };
+
+  }catch(err){
+
+    return {
+
+      success:false,
+
+      message:
+      err.toString()
+
+    };
+
+  }
+
+}
+
+function deleteEvidence(
+  fileId
+){
+
+  try{
+
+    DriveApp
+    .getFileById(fileId)
+    .setTrashed(true);
+
+    return true;
+
+  }catch(err){
+
+    return false;
+
+  }
+
+}
+
+function getEvidenceInfo(
+  fileId
+){
+
+  try{
+
+    const file =
+      DriveApp
+      .getFileById(
+        fileId
+      );
+
+    return {
+
+      id:file.getId(),
+
+      name:file.getName(),
+
+      url:file.getUrl(),
+
+      size:file.getSize()
+
+    };
+
+  }catch(err){
+
+    return null;
+
+  }
+
+}
+
+function uploadPhotoFromForm(
+  data
+){
+
+  const upload =
+    uploadEvidence(
+
+      data.base64,
+
+      data.fileName,
+
+      data.mimeType
+
+    );
+
+  return upload;
+
+}

@@ -1,0 +1,364 @@
+```javascript
+/*************************************************
+ * EXPORTSERVICE.GS
+ * Export Excel & PDF
+ *************************************************/
+
+/* ==========================================
+   EXPORT EXCEL
+========================================== */
+
+function exportExcel() {
+
+  const ss =
+    SpreadsheetApp.getActiveSpreadsheet();
+
+  return ss.getUrl();
+
+}
+
+/* ==========================================
+   EXPORT PDF LAPORAN
+========================================== */
+
+function exportPDF() {
+
+  const ss =
+    SpreadsheetApp.getActiveSpreadsheet();
+
+  const sheet =
+    ss.getSheetByName(
+      SHEET_NAME
+    );
+
+  const url =
+    ss.getUrl().replace(
+      /edit$/,
+      ''
+    ) +
+
+    'export?format=pdf' +
+
+    '&size=A4' +
+
+    '&portrait=false' +
+
+    '&fitw=true' +
+
+    '&sheetnames=false' +
+
+    '&printtitle=false' +
+
+    '&pagenumbers=true' +
+
+    '&gridlines=false' +
+
+    '&fzr=false' +
+
+    '&gid=' +
+    sheet.getSheetId();
+
+  const token =
+    ScriptApp.getOAuthToken();
+
+  const response =
+    UrlFetchApp.fetch(
+      url,
+      {
+        headers:{
+          Authorization:
+          'Bearer ' + token
+        }
+      }
+    );
+
+  const blob =
+    response
+    .getBlob()
+    .setName(
+      'Laporan_IPOLEKSOSBUD.pdf'
+    );
+
+  const folder =
+    DriveApp.getRootFolder();
+
+  const file =
+    folder.createFile(blob);
+
+  file.setSharing(
+    DriveApp.Access.ANYONE_WITH_LINK,
+    DriveApp.Permission.VIEW
+  );
+
+  return file.getUrl();
+
+}
+
+/* ==========================================
+   EXPORT PDF PER BARIS
+========================================== */
+
+function exportSinglePDF(row){
+
+  const data =
+    getDataByRow(row);
+
+  const html =
+
+  `
+  <html>
+
+  <head>
+
+  <style>
+
+  body{
+    font-family:Arial;
+    padding:20px;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+  }
+
+  td{
+    border:1px solid #ccc;
+    padding:8px;
+  }
+
+  h2{
+    color:#198754;
+  }
+
+  </style>
+
+  </head>
+
+  <body>
+
+  <h2>
+  LAPORAN IPOLEKSOSBUD
+  </h2>
+
+  <table>
+
+  <tr>
+  <td>Pelapor</td>
+  <td>${data.namaPelapor}</td>
+  </tr>
+
+  <tr>
+  <td>Kecamatan</td>
+  <td>${data.kecamatan}</td>
+  </tr>
+
+  <tr>
+  <td>Desa</td>
+  <td>${data.desa}</td>
+  </tr>
+
+  <tr>
+  <td>Kategori</td>
+  <td>${data.kategori}</td>
+  </tr>
+
+  <tr>
+  <td>Fenomena</td>
+  <td>${data.fenomena}</td>
+  </tr>
+
+  <tr>
+  <td>Deskripsi</td>
+  <td>${data.deskripsi}</td>
+  </tr>
+
+  <tr>
+  <td>Status</td>
+  <td>${data.status}</td>
+  </tr>
+
+  </table>
+
+  </body>
+
+  </html>
+  `;
+
+  const blob =
+    Utilities.newBlob(
+      html,
+      'text/html'
+    )
+    .getAs(
+      'application/pdf'
+    )
+    .setName(
+      'Laporan_' +
+      row +
+      '.pdf'
+    );
+
+  const file =
+    DriveApp
+    .createFile(blob);
+
+  file.setSharing(
+    DriveApp.Access.ANYONE_WITH_LINK,
+    DriveApp.Permission.VIEW
+  );
+
+  return file.getUrl();
+
+}
+
+/* ==========================================
+   DASHBOARD PDF
+========================================== */
+
+function exportDashboardPDF(){
+
+  const dashboard =
+    getExecutiveDashboard();
+
+  let html =
+
+  `
+  <html>
+
+  <body>
+
+  <h1>
+  DASHBOARD IPOLEKSOSBUD
+  </h1>
+
+  <hr>
+
+  <h3>
+  Ringkasan
+  </h3>
+
+  <ul>
+
+  <li>
+  Total :
+  ${dashboard.summary.totalLaporan}
+  </li>
+
+  <li>
+  Risiko Tinggi :
+  ${dashboard.summary.tinggi}
+  </li>
+
+  <li>
+  Risiko Sedang :
+  ${dashboard.summary.sedang}
+  </li>
+
+  <li>
+  Risiko Rendah :
+  ${dashboard.summary.rendah}
+  </li>
+
+  </ul>
+
+  </body>
+
+  </html>
+  `;
+
+  const blob =
+    Utilities
+    .newBlob(
+      html,
+      'text/html'
+    )
+    .getAs(
+      'application/pdf'
+    )
+    .setName(
+      'Dashboard_IPOLEKSOSBUD.pdf'
+    );
+
+  const file =
+    DriveApp
+    .createFile(blob);
+
+  file.setSharing(
+    DriveApp.Access.ANYONE_WITH_LINK,
+    DriveApp.Permission.VIEW
+  );
+
+  return file.getUrl();
+
+}
+
+/* ==========================================
+   DOWNLOAD CSV
+========================================== */
+
+function exportCSV(){
+
+  const data =
+    getAllData();
+
+  let csv =
+    '';
+
+  if(
+    data.length === 0
+  ){
+    return '';
+  }
+
+  const header =
+    Object.keys(
+      data[0]
+    );
+
+  csv +=
+    header.join(',') +
+    '\n';
+
+  data.forEach(row=>{
+
+    let values =
+      header.map(
+        h =>
+        '"' +
+        String(
+          row[h] || ''
+        )
+        .replace(
+          /"/g,
+          '""'
+        )
+        + '"'
+      );
+
+    csv +=
+      values.join(',') +
+      '\n';
+
+  });
+
+  const blob =
+    Utilities.newBlob(
+      csv,
+      'text/csv',
+      'IPOLEKSOSBUD.csv'
+    );
+
+  const file =
+    DriveApp
+    .createFile(blob);
+
+  file.setSharing(
+    DriveApp.Access.ANYONE_WITH_LINK,
+    DriveApp.Permission.VIEW
+  );
+
+  return file.getUrl();
+
+}
+```
